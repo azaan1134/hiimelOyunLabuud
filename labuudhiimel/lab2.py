@@ -1,34 +1,48 @@
+# Goal-based Agent: Эрчим хүч хэмнэх
 
-FIRE_THRESHOLD = 50 
-SAFE_ZONE_MAX = 30 # Хэвийн бүсийн дээд хязгаар
+DESIRED_TEMP = 22
+MIN_LIGHT = 30
 
-def fire_robot_agent_by_temp(temperature):
+def energy_saving_agent(light_level, room_temp):
+    """
+    Агент зорилго: Эрчим хүч хэмнэх
+    Орчин:
+        light_level: гэрлийн түвшин 0-100
+        room_temp: өрөөний температур
+    Үйлдэл:
+        гэрлийг асаах/унтраах
+        халаалтыг нэмэх/буурах/хүчдэл хэвээр
+    """
+    actions = []
 
-    if temperature > FIRE_THRESHOLD:
-        return "Гал дээр ус цац!"
-    
-    elif temperature > SAFE_ZONE_MAX:
-        #Анхааруулах(30°C - 50°C)
-        return "Анхааруулж, нөхцөл байдлыг ажигла"
-    
+    # Халаалт зохицуулах
+    if room_temp < DESIRED_TEMP:
+        actions.append("Халаалтыг нэмэх")
+    elif room_temp > DESIRED_TEMP:
+        actions.append("Халаалтыг бууруулах")
     else:
-        return "NO_ACTION (Хэвийн)"
+        actions.append("Халаалт хэвээр")
 
-print("Simple Reflex Agent: Гал Унтраах Робот")
-print(f"Робот 50°C-аас дээш үед ГАЛ гарсан гэж үзнэ.")
+    # Гэрэл зохицуулах
+    if light_level < MIN_LIGHT:
+        actions.append("Гэрлийг асаах")
+    else:
+        actions.append("Гэрлийг унтраах")
 
+    return actions
+
+# Туршилт
+print("Goal-based Agent: Эрчим хүч хэмнэх робот")
 while True:
     try:
-        user_input = input("\nОрчны температурыг (°C) оруулна уу (Гарахын тулд 'exit'): ")
-        
-        if user_input.lower() in ['exit']:
-            print("\nДууслаа.")
-            break
-            
-        temperature = float(user_input) 
-        action = fire_robot_agent_by_temp(temperature)
-        print(f"Мэдрэгдэх нь:{temperature}°C")
-        print(f"Роботын үйлдэл:{action}")
+        inp = input("\nГарахын тулд 'exit', эсвэл гэрлийн түвшин болон температур оруулна уу (жишээ: 20 18): ")
+        if inp.lower() == 'exit':
 
+            print("Дууслаа.")
+            break
+        light, temp = map(float, inp.split())
+        act = energy_saving_agent(light, temp)
+        print(f"Орчны мэдрэхүйн утгууд -> Гэрэл: {light}, Температур: {temp}")
+        print(f"Агентын үйлдэл: {act}")
     except ValueError:
-        print("Алдаа: Та зөвхөн тоон утга эсвэл 'exit' гэсэн тушаал оруулна уу.")
+        print("Алдаа: 2 тоон утга оруулна уу (гэрэл, температур) эсвэл 'exit'.")

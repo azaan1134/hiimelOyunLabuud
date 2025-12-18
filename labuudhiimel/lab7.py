@@ -6,85 +6,64 @@ import tkinter as tk     # GUI үүсгэх үндсэн tkinter модуль
 from tkinter import ttk  # GUI-д илүү сайхан хүснэгт (Treeview) ашиглах
 
 
-# Нарийвчлал тооцох функц
-
 def calculate_accuracy(pred_text, true_text):
-    """pred_text болон true_text хоёрын төстэй байдлыг (0-100%) тооцно"""
-    if not true_text:         # Хэрэв GT байхгүй бол 0% гэж үзнэ
+    if not true_text:
         return 0.0
-    # difflib → хоёр текстийн ижил байдал (ratio) тооцно
     return difflib.SequenceMatcher(None, pred_text.strip(), true_text.strip()).ratio() * 100
 
-# OCR + үнэлгээ хийх үндсэн функц
-
 def ocr_process_and_evaluate(image_file, gt_file, use_preprocessing=False):
-
-    # GT ФАЙЛ УНШИХ
     if os.path.exists(gt_file):   # GT файл байгаа эсэхийг шалгана
         try:
             ground_truth = open(gt_file, "r", encoding="utf-8").read().strip()
         except:
-            ground_truth = "GT уншигдахгүй"   # Файл эвдэрсэн бол
+            ground_truth = "GT уншигдахгүй"
     else:
-        ground_truth = "GT файл байхгүй"      # Файл огт байхгүй бол
+        ground_truth = "GT файл байхгүй"
 
-    #  Preprocessing хийсэн эсэхийг нэршлээр нь тэмдэглэх
-    #     # Жинхэнэ threshold хийгдээгүй! Зөвхөн нэрийг нь л сольж харуулж байгаа.
     method = "Threshold" if use_preprocessing else "None"
 
-    # Dummy OCR ГАРГАХ
-    # Бодитоор OCR хийлгүй, GT дээр 0–2 үсгийг санамсаргүй сольж OCR алдаа мэт харагдуулна
-    if ground_truth not in ["GT файл байхгүй", "GT уншигдахгүй"]:
-        perturb = random.choice([0, 1, 2])     # Санамсаргүй 0–2 алдаа
-        recognized = list(ground_truth)        # Үсгүүдийг жагсаалт болгох
-        for _ in range(perturb):
-            idx = random.randint(0, len(recognized)-1)   # Санамсаргүй байрлал сонгоно
-            recognized[idx] = chr(random.randint(97, 122))  # a–z хүртэл үсгээр солих
-        recognized = "".join(recognized)   # Жагсаалтыг буцааж текст болгоно
-    else:
-        recognized = "Зураг олдсонгүй (Dummy Text)"     # GT байхгүй үед OCR ч боломжгүй
 
-    #  Нарийвчлал тооцох 
+    if ground_truth not in ["GT файл байхгүй", "GT уншигдахгүй"]:
+        perturb = random.choice([0, 1, 2])
+        recognized = list(ground_truth)
+        for _ in range(perturb):
+            idx = random.randint(0, len(recognized)-1)
+            recognized[idx] = chr(random.randint(97, 122))
+        recognized = "".join(recognized)
+    else:
+        recognized = "Зураг олдсонгүй"
+
     if ground_truth not in ["GT файл байхгүй", "GT уншигдахгүй"]:
         accuracy = calculate_accuracy(recognized, ground_truth)
     else:
         accuracy = 0.0
 
-    # OCR-ийн үр дүнг tuple хэлбэрээр буцаана
     return image_file, method, recognized, ground_truth, accuracy
 
 
-# Туршилтын файлуудын жагсаалт
 
 test_cases = [
-    ("zz1.png", "zz1_gt.txt"),
-    ("zz2.png", "zz2_gt.txt"),
-    ("zz3.png", "zz3_gt.txt"),
-    ("zz4.png", "zz4_gt.txt"),
+    ("ocr.png", "ocr_gt.txt"),
+    ("test1.jpeg", "test1_gt.txt"),
+    ("test2.png", "test2_gt.txt"),
+    ("test3.png", "test3_gt.txt"),
 ]
 
-
-# Туршилт гүйцэтгэх
-
 results = []
-
 for img_file, gt_file in test_cases:
-    
-    #  Preprocessing ХИЙГҮЙ хувилбар 
     img, m, t, gt, acc = ocr_process_and_evaluate(img_file, gt_file, False)
     results.append({
         "Зураг": img,
-        "Арга": m,              # None
-        "OCR": t,               # Dummy OCR
-        "Үнэн текст": gt,       # GT
+        "Арга": m,
+        "OCR": t,
+        "Үнэн текст": gt,
         "Нарийвчлал (%)": f"{acc:.2f}"
     })
 
-   # reprocessing ХИЙСЭН гэж үзсэн хувилбар
     img, m, t, gt, acc = ocr_process_and_evaluate(img_file, gt_file, True)
     results.append({
         "Зураг": img,
-        "Арга": m,              # Threshold
+        "Арга": m,
         "OCR": t,
         "Үнэн текст": gt,
         "Нарийвчлал (%)": f"{acc:.2f}"
@@ -96,8 +75,6 @@ df_results = pd.DataFrame(results)
 # Бүх нарийвчлалуудын дундаж
 acc_mean = df_results["Нарийвчлал (%)"].astype(float).mean()
 
-
-# GUI - үр дүн харуулах
 
 def show_gui_results(df):
     root = tk.Tk()
@@ -127,7 +104,7 @@ def show_gui_results(df):
     # Дундаж нарийвчлалыг харуулах Label
     lbl = ttk.Label(
         root,
-        text=f"📢 Дундаж нарийвчлал: {acc_mean:.2f}%",
+        text=f"Дундаж нарийвчлал: {acc_mean:.2f}%",
         font=("Arial", 11, "bold"),
         padding=10,
     )

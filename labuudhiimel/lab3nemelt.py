@@ -5,7 +5,7 @@ from matplotlib import pyplot as plt
 
 # 1. Зургыг унших
 
-image = cv2.imread("z3.png")                # OpenCV ashiglan zurgiig unshij 
+image = cv2.imread("test2.png")                # OpenCV ashiglan zurgiig unshij
 image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)  # cvtColor ashiglan hurvuulj BGR -> RGB
 
 # 2. Өнгөний тоог багасгах (кластеринг)
