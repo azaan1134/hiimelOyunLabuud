@@ -1,7 +1,6 @@
 from openai import OpenAI
 
-client = OpenAI(
-    api_key="OPENAI_KEY")
+client = OpenAI()
 
 SYSTEM_PROMPT = """Чи тоон бодлого боддог туслах.
 - Бодлогын төрлийг таньж (элементар арифметик, харьцаа, тэгшитгэл, геометр, дараалал), тохирох аргаар алхам-алхмаар бод.
